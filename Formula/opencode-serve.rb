@@ -20,8 +20,7 @@ class OpencodeServe < Formula
   service do
     run ["/bin/bash", "-c",
          "set -a; [ -f \"$HOME/.credentials\" ] && . \"$HOME/.credentials\"; set +a; " \
-         "unset OPENCODE_SERVER_PASSWORD; " \
-         "exec #{HOMEBREW_PREFIX}/bin/opencode serve --hostname 127.0.0.1 --port 4096"]
+         "exec #{HOMEBREW_PREFIX}/bin/opencode serve"]
     working_dir Dir.home
     environment_variables PATH: std_service_path_env
     keep_alive crashed: true, successful_exit: false

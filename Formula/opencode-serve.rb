@@ -12,6 +12,8 @@ class OpencodeServe < Formula
   depends_on "opencode"
 
   def install
+    opencode_bin = Formula["opencode"].opt_bin/"opencode"
+
     # Install the wrapper script that sources credentials before exec
     (bin/"opencode-serve-wrapper").write <<~BASH
       #!/bin/bash
@@ -23,7 +25,7 @@ class OpencodeServe < Formula
       # No server password — LAN-only, no auth required
       unset OPENCODE_SERVER_PASSWORD
 
-      exec opencode serve --hostname 127.0.0.1 --port 4096
+      exec #{opencode_bin} serve --hostname 127.0.0.1 --port 4096
     BASH
     chmod 0755, bin/"opencode-serve-wrapper"
   end
@@ -31,6 +33,7 @@ class OpencodeServe < Formula
   service do
     run [opt_bin/"opencode-serve-wrapper"]
     working_dir Dir.home
+    environment_variables PATH: std_service_path_env
     keep_alive crashed: true, successful_exit: false
     log_path var/"log/opencode-serve.log"
     error_log_path var/"log/opencode-serve.log"

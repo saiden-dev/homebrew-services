@@ -12,26 +12,16 @@ class OpencodeServe < Formula
   depends_on "opencode"
 
   def install
-    opencode_bin = Formula["opencode"].opt_bin/"opencode"
-
-    # Install the wrapper script that sources credentials before exec
-    (bin/"opencode-serve-wrapper").write <<~BASH
-      #!/bin/bash
-      # Source credentials (API keys, tokens) from the crontab-refreshed dotenv file
-      set -a
-      [ -f "$HOME/.credentials" ] && . "$HOME/.credentials"
-      set +a
-
-      # No server password — LAN-only, no auth required
-      unset OPENCODE_SERVER_PASSWORD
-
-      exec #{opencode_bin} serve --hostname 127.0.0.1 --port 4096
-    BASH
-    chmod 0755, bin/"opencode-serve-wrapper"
+    # Nothing to build — the service block drives everything.
+    # Touch a marker so brew doesn't complain about empty install.
+    (prefix/"INSTALLED").write "opencode-serve #{version}\n"
   end
 
   service do
-    run [opt_bin/"opencode-serve-wrapper"]
+    run ["/bin/bash", "-c",
+         "set -a; [ -f \"$HOME/.credentials\" ] && . \"$HOME/.credentials\"; set +a; " \
+         "unset OPENCODE_SERVER_PASSWORD; " \
+         "exec #{HOMEBREW_PREFIX}/bin/opencode serve --hostname 127.0.0.1 --port 4096"]
     working_dir Dir.home
     environment_variables PATH: std_service_path_env
     keep_alive crashed: true, successful_exit: false
@@ -40,7 +30,6 @@ class OpencodeServe < Formula
   end
 
   test do
-    assert_predicate bin/"opencode-serve-wrapper", :exist?
-    assert_predicate bin/"opencode-serve-wrapper", :executable?
+    system Formula["opencode"].opt_bin/"opencode", "--version"
   end
 end
